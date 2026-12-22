@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Afet Takip</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Afet Takip">
+<meta name="theme-color" content="#e9efee" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#15262d" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<style>
+:root{color-scheme:light dark;--bg:#e9efee;--card:#fbfdfc;--ink:#1c323a;--mute:#546a71;--line:#cfdbd9;--ac:#17656f;--soft:#d5e5e4;--l1:#856000;--l2:#b04a06;--l3:#b3261e;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#15262d;--card:#1e333b;--ink:#e6efee;--mute:#a3b7bb;--line:#33505a;--ac:#74c4c9;--soft:#29454e;--l1:#f0c24b;--l2:#ff9d5c;--l3:#ff8a80;--on:#15262d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 84px);-webkit-text-size-adjust:100%}
+main,header{max-width:640px;margin:auto}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px}
+header button{background:none;border:0;min-height:44px;padding:0;text-align:left}
+#loc{font-weight:650;font-size:19px;overflow-wrap:anywhere}#loc::after{content:" ▾";color:var(--mute)}
+#ref{color:var(--ac);font-weight:600;white-space:nowrap}
+.state{padding:22px 0 18px}.state h1{font-size:32px;line-height:1.12;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}.state p{margin:0;color:var(--mute)}
+.L1{--c:var(--l1)}.L2{--c:var(--l2)}.L3{--c:var(--l3)}.state[class*=L] h1{color:var(--c)}
+section{background:var(--card);border-radius:16px;padding:16px;margin:0 0 14px}
+h2{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}h3{font-size:17px;margin:0 0 3px}
+.note{color:var(--mute);font-size:15px;margin:4px 0 0}
+.al{padding:14px 0;border-top:1px solid var(--line)}.al:first-child{border:0;padding-top:0}.al:last-child{padding-bottom:0}.al p{margin:0;font-size:16px}
+.tag{display:inline-block;background:var(--c);color:var(--on);font-size:14px;font-weight:650;border-radius:6px;padding:1px 8px;margin-bottom:5px}
+.src{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:16px}.src:first-of-type{border:0}.src span:last-child{color:var(--mute);text-align:right}.src .bad{color:var(--l3)!important;font-weight:600}
+.q{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.q b{font-size:21px;font-variant-numeric:tabular-nums;color:var(--c,var(--ink))}.q div{font-size:16px;min-width:0;overflow-wrap:anywhere}.q small{display:block;color:var(--mute);font-size:14.5px}
+svg{display:block;width:100%;height:auto;margin-top:10px}svg text{fill:var(--mute);font-size:12px}svg .ll{fill:var(--ink);stroke:var(--card);stroke-width:4px;paint-order:stroke}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.three div{background:var(--soft);border-radius:12px;padding:10px;font-size:14.5px;line-height:1.3}.three b{display:block;font-size:24px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}th,td{text-align:left;padding:7px 4px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}th{color:var(--mute);font-weight:500;border:0}
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:4px 6px calc(env(safe-area-inset-bottom) + 4px)}
+nav button{flex:1;max-width:128px;min-height:52px;background:none;border:0;border-radius:10px;color:var(--mute);font-size:15px}nav [aria-current]{color:var(--ac);font-weight:700;background:var(--soft)}
+dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);width:min(560px,calc(100vw - 24px));padding:18px;max-height:85dvh;overflow:auto}dialog::backdrop{background:#15262daa}
+label{display:block;font-weight:600;margin:16px 0 6px}input[type=search],select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px}
+.btn{width:100%;min-height:48px;border:0;border-radius:12px;background:var(--ac);color:var(--on);font-weight:650;margin-top:12px}.btn.alt{background:var(--soft);color:var(--ink)}
+#res button{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);min-height:48px}
+#live{position:fixed;z-index:5;inset:calc(env(safe-area-inset-top) + 8px) 12px auto;max-width:616px;margin:auto;background:var(--c);color:var(--on);border:0;border-radius:14px;padding:14px;text-align:left}[hidden]{display:none!important}
+</style></head><body>
+<button id="live" hidden></button>
+<header><button id="loc" aria-label="Konum ve ayarlar"></button><button id="ref">Yenile</button></header>
+<main id="m" aria-live="polite"></main>
+<nav id="nav" aria-label="Bölümler"></nav>
+<dialog id="dlg" aria-labelledby="dh"><h2 id="dh">Konum ve ayarlar</h2>
+<label for="s">Yer ara</label><input id="s" type="search" placeholder="İlçe veya şehir" autocomplete="off"><div id="res"></div>
+<button class="btn alt" id="gps">Bulunduğum konumu kullan</button><p class="note" id="msg" role="status"></p>
+<label for="rad">Deprem arama yarıçapı</label><select id="rad"><option value="150">150 km</option><option value="300">300 km</option><option value="500">500 km</option><option value="1000">1000 km</option></select>
+<label for="mag">En küçük deprem</label><select id="mag"><option value="2">M 2,0</option><option value="2.5">M 2,5</option><option value="3">M 3,0</option><option value="4">M 4,0</option></select>
+<button class="btn alt" id="snd"></button><button class="btn" id="cls">Tamam</button></dialog>
+<script type="module">
+import * as C from './core.js';
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),f=C.fmt;
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let set=get('ayar',{name:'İzmit, Kocaeli',lat:40.766,lon:29.917,rad:300,mag:2.5}),tab='ozet',audio=null,run=0,busy=false;
+const NAMES={quakes:'Deprem',weather:'Fırtına ve yağış',flood:'Nehir taşkını',space:'Uzay havası'},SRC={quakes:'EMSC, USGS',weather:'Open-Meteo',flood:'GloFAS',space:'NOAA SWPC'};
+const MAXAGE={quakes:20*6e4,weather:3*36e5,flood:24*36e5,space:3*36e5};
+const TABS={ozet:'Özet',deprem:'Deprem',hava:'Hava',sel:'Sel',uzay:'Uzay'};
+const locKey=()=>set.lat+','+set.lon+','+set.rad+','+set.mag;
+let D={},E={},T={};
+const restore=()=>{const c=get('veri',null);D={};E={};T={};if(c&&c.k===locKey()){D=c.D;T=c.T}};restore();
+const tz=()=>D.weather?.tz||Intl.DateTimeFormat().resolvedOptions().timeZone;
+const hm=t=>new Date(t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+const fresh=k=>D[k]&&Date.now()-T[k]<MAXAGE[k];
+
+async function refresh(){
+  const id=++run,L={lat:set.lat,lon:set.lon},k=locKey();busy=true;$('ref').textContent='Alınıyor…';render();
+  const one=async(n,p)=>{try{const v=await p();if(id!==run)return;D[n]=v;T[n]=Date.now();delete E[n]}catch(e){if(id!==run)return;E[n]=true}
+    put('veri',{k,D,T});render()};
+  await Promise.all([one('quakes',()=>C.loadQuakes(L,set.rad,set.mag)),one('weather',()=>C.loadWeather(L)),one('space',C.loadSpace),
+    one('flood',async()=>{const fk='esik:'+L.lat+','+L.lon;let c=get(fk,null);if(!c||Date.now()-c.t>90*864e5){c={t:Date.now(),v:await C.loadFloodLimits(L)};put(fk,c)}return C.loadFlood(L,c.v)})]);
+  if(id===run){busy=false;$('ref').textContent='Yenile';render()}
+}
+// Canlı deprem akışı: uygulama açıkken
+let ws,wt;function live(){clearTimeout(wt);if(document.hidden||(ws&&ws.readyState<2))return;
+  try{ws=new WebSocket('wss://www.seismicportal.eu/standing_order/websocket')}catch{return}
+  ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(!m.data)return;const q=C.makeQuake(C.fromEMSC(m.data),set);if(!(q.mag>=set.mag)||q.km>set.rad||!D.quakes)return;
+    const old=D.quakes.list.find(x=>x.id===q.id||(Math.abs(x.t-q.t)<4e4&&C.distance(x.lat,x.lon,q.lat,q.lon)<100));
+    D.quakes.list=C.mergeQuakes([q,...D.quakes.list]);render();
+    if(q.level&&Date.now()-q.t<36e5&&(!old||old.level<q.level)){const a=C.quakeAlert(q,tz()),b=$('live');b.className='L'+q.level;b.innerHTML='<b>'+esc(a.title)+'</b><br>'+esc(a.text);b.hidden=false;beep()}}catch{}};
+  ws.onclose=()=>{wt=setTimeout(live,15000)}}
+function beep(){if(!audio)return;audio.resume();for(let i=0;i<4;i++){const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.35;o.frequency.value=i%2?660:880;g.gain.value=.25;o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.25)}}
+
+const missing=k=>E[k]||!fresh(k)?(D[k]?`<p class="note" style="color:var(--l3)">${NAMES[k]} verisi güncellenemedi. Gösterilen: ${esc(C.clock(T[k],tz()))}.</p>`:`<p class="note">${busy&&!E[k]?'Veri alınıyor…':'Veri alınamadı. Bağlantınızı kontrol edip Yenile düğmesine basın.'}</p>`):'';
+function bars(v,{h=110,lim=[],col=()=>'var(--ac)',lab=[],min=0}){const W=340,mx=Math.max(min,...v)*1.12||1,w=W/v.length;let ly=999;
+  return `<svg viewBox="0 0 ${W} ${h+20}" aria-hidden="true">${v.map((x,i)=>`<rect x="${(i*w+.6).toFixed(1)}" width="${Math.max(1,w-1.2).toFixed(1)}" y="${(h-x/mx*h).toFixed(1)}" height="${(x/mx*h).toFixed(1)}" rx="1.5" fill="${col(x,i)}"/>`).join('')}${lim.filter(l=>l.v<mx).map(l=>{const y=h-l.v/mx*h,ok=y<ly-14;if(ok)ly=y;return`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="${l.c}" stroke-dasharray="4 4"/>${ok?`<text class="ll" x="0" y="${y-3}">${l.n}</text>`:''}`}).join('')}<line x1="0" x2="${W}" y1="${h}" y2="${h}" stroke="var(--line)"/>${lab.filter(l=>l.i*w<W-34).map(l=>`<text x="${l.i*w}" y="${h+15}">${esc(l.n)}</text>`).join('')}</svg>`}
+const lc=l=>l?`var(--l${l})`:'var(--ac)';
+const limLines=e=>e.map((v,i)=>({v,c:lc(i+1),n:C.SEVIYE[i+1]}));
+
+const V={
+ozet(){const A=C.buildAlerts(Object.fromEntries(Object.keys(NAMES).filter(fresh).map(k=>[k,D[k]])),tz()),bad=Object.keys(NAMES).filter(k=>!fresh(k)),top=A[0]?.level||0;
+  let h,p;if(top){h=A[0].title;p=A.length>1?`Toplam ${A.length} uyarı var.`:'Bir uyarı var.'}
+  else if(bad.length===4){h=busy?'Veriler alınıyor':'Veri yok';p=busy?'Birkaç saniye sürebilir.':'Hiçbir kaynağa ulaşılamadı. Bu, tehlike olmadığı anlamına gelmez.'}
+  else{h=bad.length?'Bakılan kaynaklarda uyarı yok':'Şu an uyarı yok';p='Son 24 saatteki depremler ve önümüzdeki günlerin tahminleri tarandı.'}
+  if(!busy&&bad.length&&bad.length<4)p+=` Güncel veri alınamayan: ${bad.map(k=>NAMES[k].toLocaleLowerCase('tr')).join(', ')}.`;
+  return `<div class="state ${top?'L'+top:''}"><h1>${esc(h)}</h1><p>${esc(p)}</p></div>${A.length?`<section>${A.map(a=>`<div class="al L${a.level}"><span class="tag">${C.SEVIYE[a.level]}</span><h3>${esc(a.title)}</h3><p>${esc(a.text)}</p></div>`).join('')}</section>`:''}
+  <section><h2>Kaynakların durumu</h2>${Object.keys(NAMES).map(k=>`<div class="src"><span>${NAMES[k]}</span><span class="${!fresh(k)&&!busy?'bad':''}">${fresh(k)?SRC[k]+' · '+hm(T[k]):busy?'Alınıyor…':'Alınamadı'}</span></div>`).join('')}</section>
+  <p class="note">Resmî uyarı sistemi değildir. Resmî bilgi için AFAD ve MGM duyurularını izleyin, acil durumda 112'yi arayın. Depremlerin zamanı önceden bilinemez; uygulama yalnızca olmuş depremleri bildirir.</p>`},
+deprem(){const q=D.quakes?.list||[],r=set.rad,big=q.slice().sort((a,b)=>b.mag-a.mag)[0],pt=x=>{const d=Math.min(1,x.km/r)*140,a=(x.dir-90)*Math.PI/180;return[170+Math.cos(a)*d,155+Math.sin(a)*d]};
+  return `<section><h2>Son 7 günde ${D.quakes?q.length:'–'} deprem</h2><p class="note">${f(r)} km içinde, M${f(set.mag,1)} ve üzeri.${big?` En büyüğü M${f(big.mag,1)}, ${f(big.km)} km uzakta.`:''}</p>${missing('quakes')}${D.quakes?.missing?.length?`<p class="note">${D.quakes.missing.join(', ')} yanıt vermedi, liste diğer kaynaktan.</p>`:''}
+  ${D.quakes?`<svg viewBox="0 0 340 312" role="img" aria-label="Depremlerin konumunuza göre yönü ve uzaklığı">${[140,93.3,46.7].map((d,i)=>`<circle cx="170" cy="155" r="${d}" fill="${i?'none':'var(--bg)'}" stroke="var(--line)"/><text x="174" y="${155+d-4}">${f(r*(3-i)/3)} km</text>`).join('')}<text x="170" y="11" text-anchor="middle">K</text>${q.slice(0,200).reverse().map(x=>{const[a,b]=pt(x);return`<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="${(2+Math.max(0,x.mag-1.5)**1.35*1.7).toFixed(1)}" fill="${lc(x.level)}" fill-opacity="${Date.now()-x.t<864e5?.85:.35}"/>`}).join('')}<path d="M165 155h10M170 150v10" stroke="var(--ink)" stroke-width="2"/></svg><p class="note">Merkez sizin konumunuz. Koyu noktalar son 24 saat.</p>`:''}</section>
+  ${q.length?`<section>${q.slice(0,40).map(x=>`<div class="q ${x.level?'L'+x.level:''}"><b>${f(x.mag,1)}</b><div>${esc(x.place)}<small>${esc(C.clock(x.t,tz()))} · ${f(x.km)} km uzakta · derinlik ${f(x.depth)} km${x.mmi>=2.5?` · tahmini şiddet ${f(x.mmi,1)}`:''}</small></div></div>`).join('')}</section>`:''}`},
+hava(){const w=D.weather;if(!w)return`<section><h2>Fırtına ve yağış</h2>${missing('weather')}</section>`;const h=w.hours.filter(x=>x.t>Date.now()-36e5).slice(0,48);if(!h.length)return`<section><h2>Fırtına ve yağış</h2><p class="note">Kayıtlı tahminin süresi doldu. Yenile düğmesine basın.</p></section>`;
+  const lab=h.map((x,i)=>({i,n:new Date(x.t).toLocaleTimeString('tr-TR',{timeZone:tz(),hour:'2-digit',minute:'2-digit'})})).filter(x=>x.i%12===0),mg=Math.max(...h.map(x=>x.gust)),sum=h.reduce((a,x)=>a+x.rain,0),mr=Math.max(...h.map(x=>x.rain)),sn=h.reduce((a,x)=>a+x.snow,0),te=h.map(x=>x.temp).filter(x=>x!=null);
+  return `${missing('weather')}<section><h2>Rüzgâr hamlesi: en çok ${f(mg)} km/sa</h2><p class="note">Önümüzdeki 48 saat</p>${bars(h.map(x=>x.gust),{min:65,lim:limLines(C.ESIK.hamle),col:x=>lc(C.level(x,C.ESIK.hamle)),lab})}</section>
+  <section><h2>Yağış: toplam ${f(sum,1)} mm</h2><p class="note">En yoğun saatte ${f(mr,1)} mm${sn>0?`, kar toplamı ${f(sn,1)} cm`:''}</p>${bars(h.map(x=>x.rain),{min:3,lim:limLines(C.ESIK.yagisSaat),col:x=>lc(C.level(x,C.ESIK.yagisSaat)),lab})}</section>
+  <section><h2>Sıcaklık: ${f(Math.min(...te))} ile ${f(Math.max(...te))} °C arası</h2><p class="note">${h.some(x=>x.code>=95)?'Gök gürültülü fırtına bekleniyor.':'Gök gürültülü fırtına beklenmiyor.'}</p></section>`},
+sel(){const s=D.flood;let b;if(!s)b=missing('flood');else if(s.none)b='<p class="note">Bu noktada modelde izlenebilir bir nehir yok. Taşkın düzeyi hesaplanamıyor.</p>';
+  else b=missing('flood')+bars(s.days.map(x=>x.v),{min:s.lim[0]*1.05,lim:s.lim.map((v,i)=>({v,c:lc(i+1),n:C.ESIK.taskinYil[i]+' yıllık'})),col:x=>lc(C.level(x,s.lim)),lab:s.days.map((x,i)=>({i,n:+x.d.slice(8)+'.'+x.d.slice(5,7)})).filter(x=>x.i%3===0)})+`<table><tr><th>Gün</th><th>Debi (m³/sn)</th><th>Düzey</th></tr>${s.days.filter(x=>x.d>=new Date().toISOString().slice(0,10)).map(x=>`<tr><td>${x.d.split('-').reverse().join('.')}</td><td>${f(x.v,1)}</td><td>${C.SEVIYE[C.level(x.v,s.lim)]}</td></tr>`).join('')}</table>`;
+  return `<section><h2>Nehir debisi tahmini</h2><p class="note">Yakındaki en büyük nehir. Çizgiler, o debinin ortalama kaç yılda bir görüldüğünü gösterir.</p>${b}</section><p class="note">Model küçük dereleri ve şehir içi su baskınını görmez. Bunlar için Özet'teki sağanak ve yoğun yağış uyarılarına bakın.</p>`},
+uzay(){const s=D.space;if(!s)return`<section><h2>Uzay havası</h2>${missing('space')}</section>`;const n=(c,v)=>`<div><b>${v==null?'–':c+v}</b>${{G:'Jeomanyetik fırtına',R:'Radyo kesintisi',S:'Radyasyon fırtınası'}[c]}</div>`;const kp=s.kp;
+  return `${missing('space')}<section><h2>Şu anki durum</h2><p class="note">NOAA ölçeği: 0 sakin, 5 çok şiddetli</p><div class="three">${['G','R','S'].map(c=>n(c,s.now[c])).join('')}</div></section>
+  <section><h2>Kp endeksi</h2><p class="note">Son 24 saat ve 3 günlük tahmin. 5 ve üzeri fırtına sayılır.</p>${bars(kp.map(x=>x.kp),{min:9/1.12,lim:[{v:5,c:lc(1),n:'G1'},{v:7,c:lc(2),n:'G3'}],col:x=>x>=9?lc(3):x>=7?lc(2):x>=5?lc(1):'var(--ac)',lab:kp.map((x,i)=>({i,n:new Date(x.t).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})})).filter((x,i,a)=>i&&x.n!==a[i-1].n).slice(0,4)})}</section>
+  <section><h2>3 günlük olasılıklar</h2><table><tr><th>Gün</th><th>Fırtına</th><th>Radyo R3+</th><th>Radyasyon</th></tr>${s.days.map(d=>`<tr><td>${d.date.slice(8)}.${d.date.slice(5,7)}</td><td>G${d.G??'–'}</td><td>%${d.rMajor??'–'}</td><td>%${d.S??'–'}</td></tr>`).join('')}</table></section>
+  <p class="note">Uzay havası depremlere, sele veya fırtınaya yol açmaz. GPS, telsiz ve elektrik şebekesini etkileyebilir.</p>`}};
+function render(){$('loc').textContent=set.name;$('m').innerHTML=V[tab]();$('nav').innerHTML=Object.entries(TABS).map(([k,n])=>`<button data-t="${k}" ${k===tab?'aria-current="page"':''}>${n}</button>`).join('')}
+$('nav').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;render();scrollTo(0,0)}};
+$('ref').onclick=refresh;$('live').onclick=()=>{$('live').hidden=true;tab='deprem';render()};
+const sndText=()=>$('snd').textContent=audio?'Sesli deprem uyarısı açık':'Sesli deprem uyarısını aç';
+let before;$('loc').onclick=()=>{before=locKey();$('rad').value=set.rad;$('mag').value=set.mag;$('msg').textContent='';$('res').innerHTML='';$('s').value='';sndText();$('dlg').showModal()};
+$('snd').onclick=()=>{if(audio){audio.close();audio=null}else{audio=new(window.AudioContext||webkitAudioContext)();beep();$('msg').textContent='Ses, uygulama açık kaldığı sürece çalışır.'}sndText()};
+$('rad').onchange=e=>set.rad=+e.target.value;$('mag').onchange=e=>set.mag=+e.target.value;
+$('cls').onclick=()=>$('dlg').close();$('dlg').onclose=()=>{put('ayar',set);if(before!==locKey()){restore();refresh()}};
+const pick=(name,lat,lon)=>{Object.assign(set,{name,lat:+(+lat).toFixed(3),lon:+(+lon).toFixed(3)});$('dlg').close()};
+let st,sn=0;$('s').oninput=e=>{clearTimeout(st);const v=e.target.value.trim(),id=++sn;if(v.length<2){$('res').innerHTML='';return}st=setTimeout(async()=>{try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=tr&name='+encodeURIComponent(v));if(!r.ok)throw 0;const j=await r.json();if(id!==sn)return;$('res').innerHTML='';$('msg').textContent=j.results?.length?'':'Sonuç bulunamadı.';for(const p of j.results||[]){const b=document.createElement('button');const n=[p.name,p.admin1].filter((x,i,a)=>x&&a.indexOf(x)===i).join(', ');b.textContent=n+(p.country?' ('+p.country+')':'');b.onclick=()=>pick(n,p.latitude,p.longitude);$('res').append(b)}}catch{if(id===sn)$('msg').textContent='Arama yapılamadı. Bağlantınızı kontrol edin.'}},350)};
+$('gps').onclick=()=>{$('msg').textContent='Konum alınıyor…';if(!navigator.geolocation)return $('msg').textContent='Bu cihazda konum kullanılamıyor.';navigator.geolocation.getCurrentPosition(p=>pick('Konumum',p.coords.latitude,p.coords.longitude),()=>$('msg').textContent='Konum alınamadı. Ayarlar’dan konum iznini kontrol edin veya yeri arayın.',{timeout:15000})};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)ws?.close();else{live();if(Date.now()-(T.quakes||0)>12e4)refresh()}});
+setInterval(()=>{if(!document.hidden)refresh()},3e5);
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+refresh();live();
+</script></body></html>
