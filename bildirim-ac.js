@@ -10,7 +10,7 @@ d.innerHTML = `<h2 id="pbas">Bildirimler</h2><p class="note" id="pmsg" role="sta
 <div id="pson" hidden>
 <button class="btn" id="pkop">1. Kodu kopyala</button>
 <a class="btn" id="pgit" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">2. GitHub sayfasını aç</a>
-<p class="note">Name alanına <b>BILDIRIM_KODU</b> yazın, Secret alanına kodu yapıştırın, sonra <b>Add secret</b> düğmesine basın. Kod şifre gibidir, kimseyle paylaşmayın.</p>
+<p class="note">Name alanına yalnızca <b>KOD</b> yazın, Secret alanına kodu yapıştırın, sonra <b>Add secret</b> düğmesine basın. Kod şifre gibidir, kimseyle paylaşmayın.</p>
 <button class="btn alt" id="pden">Bu telefonda deneme göster</button></div>
 <button class="btn alt" id="pkap">Kapat</button>`;
 document.body.append(d);
