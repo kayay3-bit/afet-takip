@@ -1,0 +1,28 @@
+name: Afet bildirimi
+on:
+  schedule:
+    - cron: '3-59/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: bildirim
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kontrol et ve bildir
+        env:
+          BILDIRIM_KODU: ${{ secrets.BILDIRIM_KODU }}
+          TEST: ${{ github.event_name == 'workflow_dispatch' }}
+        run: node bildirim.js
+      - name: Durumu kaydet
+        if: always()
+        run: |
+          test -f durum.json || exit 0
+          git add durum.json
+          git diff --cached --quiet && exit 0
+          git -c user.name=afet-takip -c user.email=afet-takip@users.noreply.github.com commit -m "durum"
+          git pull --rebase && git push
