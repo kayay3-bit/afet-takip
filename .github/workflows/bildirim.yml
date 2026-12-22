@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Kontrol et ve bildir
         env:
-          BILDIRIM_KODU: ${{ secrets.BILDIRIM_KODU }}
+          BILDIRIM_KODU: ${{ secrets.KOD || secrets.BILDIRIM_KODU }}
           TEST: ${{ github.event_name == 'workflow_dispatch' }}
         run: node bildirim.js
       - name: Durumu kaydet
