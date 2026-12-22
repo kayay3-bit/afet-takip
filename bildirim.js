@@ -1,21 +1,24 @@
-// GitHub Actions içinde çalışır; yeni uyarıları ntfy ile iPhone'a gönderir.
+// GitHub Actions içinde çalışır; yeni uyarıları doğrudan Afet Takip uygulamasına gönderir.
 import { readFile, writeFile } from 'node:fs/promises';
-import { createHash } from 'node:crypto';
+import { createHash, createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 import * as C from './core.js';
-const { KONUM, NTFY_KONU, TEST } = process.env;
-const [lat, lon] = (KONUM || '').split(',').map(Number);
-if (!KONUM || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) { console.error('KONUM hatalı. Örnek: 40.766,29.917'); process.exit(1); }
-if (!NTFY_KONU) { console.error('NTFY_KONU tanımlı değil.'); process.exit(1); }
-const send = async (title, message, priority, tags) => {
-  const r = await fetch('https://ntfy.sh/', { method: 'POST', body: JSON.stringify({ topic: NTFY_KONU, title, message, priority, tags }) });
-  if (!r.ok) throw new Error('ntfy HTTP ' + r.status);
-};
-if (TEST === 'true') await send('Afet Takip: deneme', 'Bildirimler çalışıyor.', 3, ['white_check_mark']);
+import { push } from './webpush.js';
+const test = process.env.TEST === 'true', kod = (process.env.BILDIRIM_KODU || '').trim();
+if (!kod) { console.log('BILDIRIM_KODU henüz eklenmemiş.'); process.exit(test ? 1 : 0); }
+let sub; try { sub = JSON.parse(Buffer.from(kod.match(/^AFET1\.([\w-]+)$/)[1], 'base64url')); if (!sub.e.startsWith('https://') || !sub.l.every(Number.isFinite)) throw 0; }
+catch { console.error('BILDIRIM_KODU hatalı. Uygulamadan yeniden kopyalayın.'); process.exit(1); }
+if (test) await push(sub, { title: 'Afet Takip: deneme', body: 'Bildirimler çalışıyor. Uygulama kapalıyken de uyarı alacaksınız.' });
 
-const loc = { lat, lon }, F = 'durum.json';
-let st; try { st = JSON.parse(await readFile(F, 'utf8')); } catch { st = {}; }
+const loc = { lat: sub.l[0], lon: sub.l[1] }, F = 'durum.json';
+// Depo herkese açık olduğundan durum dosyası şifrelenir (konum buradan anlaşılmasın).
+const key = createHash('sha256').update('durum' + sub.d).digest();
+let st, old = '';
+try {
+  const b = Buffer.from(JSON.parse(await readFile(F, 'utf8')).v, 'base64'), x = createDecipheriv('aes-256-gcm', key, b.subarray(0, 12));
+  x.setAuthTag(b.subarray(12, 28)); old = x.update(b.subarray(28), undefined, 'utf8') + x.final('utf8'); st = JSON.parse(old);
+} catch { st = {}; old = ''; }
 st.gonderilen ||= {};
-const hash = s => createHash('sha256').update(NTFY_KONU + KONUM + s).digest('hex').slice(0, 20); // depo herkese açık olsa da konum okunmaz
+const hash = s => createHash('sha256').update(sub.l + s).digest('hex').slice(0, 20);
 const jobs = {
   quakes: () => C.loadQuakes(loc, 500, 3), weather: () => C.loadWeather(loc), space: C.loadSpace,
   flood: async () => {
@@ -30,11 +33,15 @@ let sendFail = false, n = 0;
 for (const a of C.buildAlerts(d, 'Europe/Istanbul')) {
   const m = a.key.match(/^q:(\d+)$/), near = m ? [-1, 0, 1].map(i => 'q:' + (+m[1] + i)) : [a.key];
   if (near.some(k => (st.gonderilen[hash(k)]?.l || 0) >= a.level)) continue;
-  try { await send(`${C.SEVIYE[a.level]}: ${a.title}`, a.text, a.level + 2, [['', 'warning', 'warning', 'rotating_light'][a.level]]); st.gonderilen[hash(a.key)] = { l: a.level, t: Date.now() }; n++; }
+  try { await push(sub, { title: `${C.SEVIYE[a.level]}: ${a.title}`, body: a.text, tag: hash(a.key) }); st.gonderilen[hash(a.key)] = { l: a.level, t: Date.now() }; n++; }
   catch (e) { sendFail = true; console.error('Gönderilemedi:', e.message); }
 }
 for (const [k, v] of Object.entries(st.gonderilen)) if (Date.now() - v.t > 14 * 864e5) delete st.gonderilen[k];
 st.hafta = Math.floor(Date.now() / (7 * 864e5)); // haftalık kayıt: GitHub zamanlayıcıyı durdurmasın
-await writeFile(F, JSON.stringify(st));
+const yeni = JSON.stringify(st);
+if (yeni !== old) {
+  const iv = randomBytes(12), x = createCipheriv('aes-256-gcm', key, iv), v = Buffer.concat([x.update(yeni, 'utf8'), x.final()]);
+  await writeFile(F, JSON.stringify({ v: Buffer.concat([iv, x.getAuthTag(), v]).toString('base64') }));
+}
 console.log(`${n} bildirim gönderildi, ${failed} kaynak alınamadı.`);
 if (failed === 4 || sendFail) process.exitCode = 1;

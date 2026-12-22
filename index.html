@@ -94,6 +94,7 @@ ozet(){const A=C.buildAlerts(Object.fromEntries(Object.keys(NAMES).filter(fresh)
   else{h=bad.length?'Bakılan kaynaklarda uyarı yok':'Şu an uyarı yok';p='Son 24 saatteki depremler ve önümüzdeki günlerin tahminleri tarandı.'}
   if(!busy&&bad.length&&bad.length<4)p+=` Güncel veri alınamayan: ${bad.map(k=>NAMES[k].toLocaleLowerCase('tr')).join(', ')}.`;
   return `<div class="state ${top?'L'+top:''}"><h1>${esc(h)}</h1><p>${esc(p)}</p></div>${A.length?`<section>${A.map(a=>`<div class="al L${a.level}"><span class="tag">${C.SEVIYE[a.level]}</span><h3>${esc(a.title)}</h3><p>${esc(a.text)}</p></div>`).join('')}</section>`:''}
+  <button class="btn" data-push style="margin:0 0 14px">${get('bildirim',null)?'Bildirim ayarları':'Bildirimleri aç'}</button>
   <section><h2>Kaynakların durumu</h2>${Object.keys(NAMES).map(k=>`<div class="src"><span>${NAMES[k]}</span><span class="${!fresh(k)&&!busy?'bad':''}">${fresh(k)?SRC[k]+' · '+hm(T[k]):busy?'Alınıyor…':'Alınamadı'}</span></div>`).join('')}</section>
   <p class="note">Resmî uyarı sistemi değildir. Resmî bilgi için AFAD ve MGM duyurularını izleyin, acil durumda 112'yi arayın. Depremlerin zamanı önceden bilinemez; uygulama yalnızca olmuş depremleri bildirir.</p>`},
 deprem(){const q=D.quakes?.list||[],r=set.rad,big=q.slice().sort((a,b)=>b.mag-a.mag)[0],pt=x=>{const d=Math.min(1,x.km/r)*140,a=(x.dir-90)*Math.PI/180;return[170+Math.cos(a)*d,155+Math.sin(a)*d]};
@@ -128,4 +129,4 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)ws?.close()
 setInterval(()=>{if(!document.hidden)refresh()},3e5);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 refresh();live();
-</script></body></html>
+</script><script type="module" src="bildirim-ac.js"></script></body></html>
